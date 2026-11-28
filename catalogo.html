@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Catálogo - EventYunks</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="contenedor barra">
+            <a class="logo" href="catalogo.html">
+                <picture>
+                    <source media="(prefers-color-scheme: dark)"
+                            srcset="img/logo-oscuro.png">
+                    <img src="img/logo.png" alt="Logo de EventYunks">
+                </picture>
+                EventYunks
+            </a>
+            <nav>
+                <a href="catalogo.html">Catálogo</a>
+                <a href="mis-tickets.html">Mis tickets</a>
+                <button id="logout-btn" class="boton" type="button">
+                    Cerrar sesión
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <div class="campo">
+            <label for="buscar">Buscar</label>
+            <input id="buscar" type="search" placeholder="Buscar eventos...">
+        </div>
+
+        <h1>Catálogo de eventos</h1><br>
+
+        <h2>Filtros</h2>
+
+        <section class="rejilla">
+
+            <div class="campo">
+                <label for="precio">Rango de precio</label>
+                <select id="precio">
+                    <option value="">Todos los precios</option>
+                    <option value="250">Hasta $250</option>
+                    <option value="500">Hasta $500</option>
+                    <option value="1000">Hasta $1000</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="categoria">Categoría</label>
+                <select id="categoria">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="fecha">Fecha desde</label>
+                <input id="fecha" type="date">
+            </div>
+
+        </section>
+
+        <p id="error-catalogo" class="error oculto"></p>
+
+        <section id="eventos-container" class="rejilla">
+            <p>Cargando eventos...</p>
+        </section>
+
+    </main>
+
+    <script type="module" src="js/pages/catalogo.js"></script>
+</body>
+</html>
