@@ -1,19 +1,4 @@
-const formatoFecha = (fecha) => {
-    return new Date(fecha).toLocaleString('es-MX', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-};
-
-const formatoPrecio = (precio) => {
-    return Number(precio).toLocaleString('es-MX', {
-        style: 'currency',
-        currency: 'MXN'
-    });
-};
+import { escapeHtml, formatoFecha, formatoPrecio } from './utils.js';
 
 export const eventoCardTemplate = (evento) => {
 
@@ -43,28 +28,28 @@ export const eventoCardTemplate = (evento) => {
     const imagen = evento.urlImagen || 'img/evento-musica.jpg';
 
     return `
-        <a class="tarjeta" href="evento.html?id=${evento.id}">
+        <a class="tarjeta" href="evento.html?id=${encodeURIComponent(evento.id)}">
 
             <div class="portada ${cancelado ? 'cancelado-img' : ''}">
                 <img
-                    src="${imagen}"
-                    alt="${evento.nombre}">
+                    src="${escapeHtml(imagen)}"
+                    alt="${escapeHtml(evento.nombre)}">
 
                 <span class="etiqueta ${claseEstado}">
-                    ${evento.etiqueta}
+                    ${escapeHtml(evento.etiqueta)}
                 </span>
             </div>
 
             <div class="info">
-                <h3>${evento.nombre}</h3>
+                <h3>${escapeHtml(evento.nombre)}</h3>
 
                 <p>${formatoFecha(evento.fecha)}</p>
 
-                <p>${evento.recinto}</p>
+                <p>${escapeHtml(evento.recinto)}</p>
 
                 <p>
                     <small>
-                        Organiza: ${evento.organizador}
+                        Organiza: ${escapeHtml(evento.organizador)}
                     </small>
                 </p>
 
