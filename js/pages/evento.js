@@ -66,5 +66,5 @@ function continuar() {
     const asientoIds = seleccionados().map(input => Number(input.value));
     // Se guarda solo mientras dura la pestaña y ps el resumen lo vuelve a validar con la API
     sessionStorage.setItem('seleccion', JSON.stringify({ eventoId: evento.id, asientoIds }));
-    window.location.href = 'resumen.html';
+    window.location.href = 'resumen-compra.html';
 }

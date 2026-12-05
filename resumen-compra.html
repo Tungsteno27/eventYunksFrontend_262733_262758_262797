@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Resumen de compra - EventYunks</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="contenedor barra">
+            <a class="logo" href="catalogo.html">
+                <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="img/logo-oscuro.png">
+                    <img src="img/logo.png" alt="Logo de EventYunks">
+                </picture>
+                EventYunks
+            </a>
+            <nav>
+                <a href="catalogo.html">Catálogo</a>
+                <a href="mis-tickets.html">Mis tickets</a>
+                <button id="logout-btn" class="boton" type="button">Cerrar sesión</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contenedor detalle">
+        <a class="volver" id="volver" href="catalogo.html">← Regresar</a>
+        <h1>Resumen de compra</h1>
+        <p id="error-resumen" class="error oculto"></p>
+        <div id="resumen-container"><p>Calculando resumen...</p></div>
+    </main>
+
+    <script type="module" src="js/pages/resumen-compra.js"></script>
+</body>
+</html>
