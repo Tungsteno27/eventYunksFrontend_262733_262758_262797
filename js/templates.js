@@ -266,20 +266,6 @@ export const organizadorEventosTemplate = (eventos = [], eventoActualId = null) 
     }).join('')}</ul>`;
 };
 
-// zones y los precios
-const zonasPreciosTemplate = (zonas = []) => `
-    <section class="bloque" id="zonas-precios">
-        <h2>Zonas y precios</h2>
-        <div class="zonas-precios">
-            ${zonas.map(zona => `
-                <article class="zona-card ${esVipZona(zona.nombre) ? 'zona-card-vip' : ''}">
-                    <p class="linea"><strong class="zona-nombre">${zona.nombre}</strong> <strong class="zona-precio">${zona.enVenta ? formatoPrecio(zona.precio) : 'Sin venta'}</strong></p>
-                    <p>Acceso a zona ${zona.nombre}.</p>
-                    <p class="suave zona-leyenda">Asientos numerados · Elige en el croquis</p>
-                </article>`).join('')}
-        </div>
-    </section>`;
-
 // estado especial erick
 const bannerEstadoTemplate = (evento) => {
     if (evento.estado === 'CANCELADO') {
@@ -337,31 +323,51 @@ export const eventoDetalleTemplate = (evento) => {
     const zonas = evento.zonas || [];
     const zonasHtml = zonas.map(zona => zonaTemplate(zona, evento.ventaDisponible)).join('');
 
-    const accionPrincipal = sinVenta
-        ? '<a class="boton secundario" href="catalogo.html">Volver al catálogo</a>'
-        : '<button id="ir-asientos" class="boton" type="button">Ver recinto y elegir asientos</button>';
+    // columna de informacion: en laptop va a la izquierda, en celular arriba
+    const info = `
+        <div class="evento-info">
+            <div class="portada ${cancelado ? 'cancelado-img' : ''}">
+                <img src="${escapar(imagen)}" alt="${escapar(evento.nombre)}">
+                <span class="etiqueta ${claseDeEstado(evento.estado)}">${escapar(evento.etiqueta)}</span>
+            </div>
 
-    const vistaAsientos = sinVenta ? '' : `
-        <section id="vista-asientos" class="oculto" aria-label="Selección de asientos">
-            <button id="regresar-asientos" class="volver volver-boton" type="button">← Regresar</button>
-            <p class="suave">${escapar(evento.nombre)} · ${formatoFechaCorta(evento.fecha)} · ${formatoHora(evento.fecha)} h</p>
-            <h1 class="recinto-titulo">${escapar(recinto.nombre)}</h1>
+            ${bannerEstadoTemplate(evento)}
+
+            <h1 class="evento-titulo solo-movil">${escapar(evento.nombre)}</h1>
+            <p class="evento-fecha solo-movil"><strong>${formatoFechaLarga(evento.fecha)}</strong></p>
+            <p class="evento-resumen suave solo-escritorio">${escapar(evento.nombre)} · ${formatoFechaCorta(evento.fecha)} · ${formatoHora(evento.fecha)} h</p>
+            <p class="evento-recinto">${escapar(recinto.nombre)}</p>
             <p class="suave">${escapar(direccionCompleta)}</p>
-            <p class="suave">Capacidad total: ${capacidadTotal(evento)} lugares</p>
-            <p class="instrucciones">Toca un asiento disponible para añadir un boleto. Tócalo de nuevo para quitarlo. Apartados y vendidos están bloqueados.</p>
+            <p class="suave solo-escritorio">Capacidad total: ${capacidadTotal(evento)} lugares</p>
 
-            <h2 class="titulo-asientos">Asientos · Solo los disponibles se pueden elegir</h2>
+            <section class="bloque" id="descripcion">
+                <h2>Descripción</h2>
+                <p>${escapar(evento.descripcion || 'Sin descripción disponible.')}</p>
+            </section>
+        </div>`;
+
+    const asientos = sinVenta ? '' : `
+        <section class="evento-asientos" aria-label="Selección de asientos">
             <ul class="leyenda">
                 <li><span class="cuadro"></span> Disponible</li>
                 <li><span class="cuadro seleccionado"></span> Seleccionado</li>
                 <li><span class="cuadro apartado"></span> Apartado</li>
                 <li><span class="cuadro vendido"></span> Vendido</li>
             </ul>
+            <p id="error-asientos" class="error oculto" role="alert"></p>
             <div class="croquis caja" id="croquis">
                 <p class="escenario centrado">Escenario</p>
                 ${zonasHtml}
             </div>
+        </section>`;
 
+    const compra = sinVenta
+        ? `
+        <div class="evento-compra">
+            <div class="acciones horizontal"><a class="boton secundario" href="catalogo.html">Volver al catálogo</a></div>
+        </div>`
+        : `
+        <div class="evento-compra">
             <section class="caja seleccion-resumen" aria-live="polite">
                 <h3 id="seleccion-titulo">Boletos seleccionados (0)</h3>
                 <div id="seleccion-lista"><p class="suave">Aún no seleccionas asientos.</p></div>
@@ -370,39 +376,22 @@ export const eventoDetalleTemplate = (evento) => {
 
             <div class="acciones horizontal">
                 <button id="continuar" class="boton" type="button" disabled>Comprar boletos · ${formatoPrecio(0)}</button>
-                <button id="cancelar-seleccion" class="boton secundario" type="button">Cancelar</button>
+                <button id="cancelar-seleccion" class="boton secundario" type="button">Borrar selección</button>
             </div>
-        </section>`;
+        </div>`;
 
     return `
         <div class="detalle-evento">
-            <section id="vista-detalle">
-                <a class="volver" href="catalogo.html">← Regresar</a>
+            <a class="volver" href="catalogo.html">← Regresar</a>
 
-                <div class="portada ${cancelado ? 'cancelado-img' : ''}">
-                    <img src="${escapar(imagen)}" alt="${escapar(evento.nombre)}">
-                    <span class="etiqueta ${claseDeEstado(evento.estado)}">${escapar(evento.etiqueta)}</span>
-                </div>
-
-                ${bannerEstadoTemplate(evento)}
-
-                <h1 class="evento-titulo">${escapar(evento.nombre)}</h1>
-                <p class="evento-fecha"><strong>${formatoFechaLarga(evento.fecha)}</strong></p>
-                <p>${escapar(recinto.nombre)}</p>
-                <p class="suave">${escapar(direccionCompleta)}</p>
-
-                <section class="bloque" id="descripcion">
-                    <h2>Descripción</h2>
-                    <p>${escapar(evento.descripcion || 'Sin descripción disponible.')}</p>
-                </section>
-
-                ${organizadorTemplate(evento.organizador, recinto.ciudad)}
-                ${artistasTemplate(evento.artistas, evento.estado)}
-                ${sinVenta ? '' : zonasPreciosTemplate(zonas)}
-
-                <div class="acciones horizontal">${accionPrincipal}</div>
-            </section>
-            ${vistaAsientos}
+            <div class="evento-grid ${sinVenta ? 'sin-venta' : ''}">
+                <h1 class="evento-titulo evento-titulo-escritorio solo-escritorio">${escapar(evento.nombre)}</h1>
+                ${info}
+                <div class="evento-organizador">${organizadorTemplate(evento.organizador, recinto.ciudad)}</div>
+                <div class="evento-artistas">${artistasTemplate(evento.artistas, evento.estado)}</div>
+                ${asientos}
+                ${compra}
+            </div>
         </div>`;
 };
 

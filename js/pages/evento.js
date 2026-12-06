@@ -52,26 +52,29 @@ function mostrarError(mensaje) {
 
 function limpiarError() {
     errorEvento.classList.add('oculto');
+    document.getElementById('error-asientos')?.classList.add('oculto');
+}
+
+// el aviso de maximo de asientos se muestra junto al croquis para que se vea sin subir
+function mostrarErrorAsientos(mensaje) {
+    const aviso = document.getElementById('error-asientos');
+    if (!aviso) {
+        mostrarError(mensaje);
+        return;
+    }
+    aviso.textContent = mensaje;
+    aviso.classList.remove('oculto');
 }
 
 // los elementos de venta no existen cuando el evento esta cancelado o finalizado
 function conectarEventos() {
     const croquis = document.getElementById('croquis');
 
-    document.getElementById('ir-asientos')?.addEventListener('click', () => mostrarVista('asientos'));
-    document.getElementById('regresar-asientos')?.addEventListener('click', () => mostrarVista('detalle'));
     document.getElementById('cancelar-seleccion')?.addEventListener('click', cancelarSeleccion);
     document.getElementById('continuar')?.addEventListener('click', continuar);
     croquis?.addEventListener('change', onCambioAsiento);
 
     conectarOrganizador();
-}
-
-function mostrarVista(vista) {
-    limpiarError();
-    document.getElementById('vista-detalle').classList.toggle('oculto', vista !== 'detalle');
-    document.getElementById('vista-asientos')?.classList.toggle('oculto', vista !== 'asientos');
-    window.scrollTo({ top: 0 });
 }
 
 function seleccionados() {
@@ -81,13 +84,14 @@ function seleccionados() {
 function cancelarSeleccion() {
     seleccionados().forEach(input => { input.checked = false; });
     actualizarSeleccion();
-    mostrarVista('detalle');
+    limpiarError();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function onCambioAsiento(e) {
     if (seleccionados().length > MAX_ASIENTOS) {
         e.target.checked = false;
-        mostrarError(`Máximo ${MAX_ASIENTOS} asientos por compra.`);
+        mostrarErrorAsientos(`Máximo ${MAX_ASIENTOS} asientos por compra.`);
         return;
     }
     limpiarError();

@@ -1846,3 +1846,161 @@ dialog.modal .boton {
     height: auto;
     margin: auto;
 }
+
+/* evento: detalle y seleccion de asientos en una sola pantalla */
+.detalle-evento .solo-escritorio {
+    display: none;
+}
+
+.evento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.evento-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.evento-recinto {
+    font-size: 1rem;
+}
+
+.evento-artistas > .bloque,
+.evento-asientos {
+    margin-top: 22px;
+}
+
+.evento-asientos .croquis {
+    width: fit-content;
+    max-width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.evento-asientos .error {
+    margin-bottom: 12px;
+}
+
+.evento-asientos .escenario {
+    color: var(--texto-suave);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    background: var(--base);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.evento-info .banner-estado {
+    margin-bottom: 4px;
+}
+
+.evento-compra {
+    margin-top: 6px;
+}
+
+@media (min-width: 768px) {
+    .detalle-evento {
+        max-width: none;
+    }
+
+    .detalle-evento .solo-movil {
+        display: none;
+    }
+
+    .detalle-evento .solo-escritorio {
+        display: block;
+    }
+
+    .evento-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(28rem, 55%));
+        grid-template-areas:
+            "titulo titulo"
+            "info asientos"
+            "organizador organizador"
+            "artistas artistas"
+            "compra compra";
+        column-gap: 28px;
+        align-items: start;
+    }
+
+    .evento-grid.sin-venta {
+        grid-template-areas:
+            "titulo titulo"
+            "info artistas"
+            "organizador organizador"
+            "compra compra";
+    }
+
+    .evento-info {
+        grid-area: info;
+    }
+
+    .evento-asientos {
+        grid-area: asientos;
+        margin-top: 0;
+    }
+
+    .evento-organizador {
+        grid-area: organizador;
+    }
+
+    .evento-artistas {
+        grid-area: artistas;
+    }
+
+    .evento-compra {
+        grid-area: compra;
+    }
+
+    .evento-titulo-escritorio {
+        grid-area: titulo;
+        margin: 0 0 14px;
+    }
+
+    .detalle-evento .portada img {
+        height: 14rem;
+    }
+
+    .evento-info .evento-resumen {
+        margin-top: 10px;
+    }
+
+    .evento-info .evento-recinto {
+        margin-top: 2px;
+        font-size: 1.35rem;
+        font-weight: bold;
+    }
+
+    .evento-grid:not(.sin-venta) .lista-artistas {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .evento-grid:not(.sin-venta) .artista {
+        flex: 1 1 calc((100% - 24px) / 3);
+        min-width: 0;
+    }
+
+    .evento-grid.sin-venta .lista-artistas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .evento-grid.sin-venta .evento-artistas > .bloque {
+        margin-top: 0;
+    }
+
+    .evento-asientos .croquis .asiento {
+        flex: 0 1 2rem;
+        width: 2rem;
+        max-width: 2rem;
+    }
+}
+
+@media (max-width: 767px) {
+    /* para que el ancho de la caja de asiento se ajuste a el contenido y no se expanda de mas */
+    .evento-asientos .croquis .asiento {
+        width: 1.875rem;
+    }
+}
