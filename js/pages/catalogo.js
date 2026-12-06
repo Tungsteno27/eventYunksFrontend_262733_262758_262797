@@ -107,7 +107,6 @@ async function loadEventos() {
     }
 }
 
-
 function handleError(error) {
     errorCatalogo.textContent = error.message;
     errorCatalogo.classList.remove('oculto');

@@ -58,6 +58,7 @@ const formatoHora = (valor) => {
     return fecha.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
 };
 
+
 const escapar = (valor) => {
     return String(valor ?? '')
         .replace(/&/g, '&amp;')
@@ -574,62 +575,11 @@ const ESTADOS_TICKET = {
 const estadoTicket = (estado) => ESTADOS_TICKET[estado] || ESTADOS_TICKET.VIGENTE;
 
 // no es un QR funcional, solo lo genero y yap
-const semilla = (texto) => {
-    let h = 1779033703 ^ texto.length;
-    for (let i = 0; i < texto.length; i++) {
-        h = Math.imul(h ^ texto.charCodeAt(i), 3432918353);
-        h = (h << 13) | (h >>> 19);
-    }
-    return () => {
-        h = Math.imul(h ^ (h >>> 16), 2246822507);
-        h = Math.imul(h ^ (h >>> 13), 3266489909);
-        return ((h ^= h >>> 16) >>> 0) / 4294967296;
-    };
-};
+//Ahora si será funcional menchaca (w)
+export const qrTemplate = (codigo) => `
+    <div class="qr-real" data-qr="${codigo}"></div>
+`;
 
-export const qrTemplate = (codigo) => {
-    const N = 21;
-    const azar = semilla(String(codigo));
-    const celdas = [];
-
-    const esBuscador = (x, y) => {
-        const dentro = (cx, cy) => x >= cx && x < cx + 7 && y >= cy && y < cy + 7;
-        return dentro(0, 0) || dentro(N - 7, 0) || dentro(0, N - 7);
-    };
-    const esSeparador = (x, y) => {
-        const cerca = (cx, cy) => x >= cx - 1 && x <= cx + 7 && y >= cy - 1 && y <= cy + 7;
-        return cerca(0, 0) || cerca(N - 7, 0) || cerca(0, N - 7);
-    };
-    const buscadorOscuro = (x, y) => {
-        const origenes = [[0, 0], [N - 7, 0], [0, N - 7]];
-        for (const [cx, cy] of origenes) {
-            if (x >= cx && x < cx + 7 && y >= cy && y < cy + 7) {
-                const dx = x - cx;
-                const dy = y - cy;
-                const anillo = dx === 0 || dx === 6 || dy === 0 || dy === 6;
-                const centro = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
-                return anillo || centro;
-            }
-        }
-        return false;
-    };
-
-    for (let y = 0; y < N; y++) {
-        for (let x = 0; x < N; x++) {
-            const oscuro = esBuscador(x, y)
-                ? buscadorOscuro(x, y)
-                : (!esSeparador(x, y) && azar() > 0.52);
-            if (oscuro) {
-                celdas.push(`M${x + 1} ${y + 1}h1v1h-1z`);
-            }
-        }
-    }
-
-    return `
-        <svg viewBox="0 0 ${N + 2} ${N + 2}" shape-rendering="crispEdges" role="img" aria-label="Código QR ilustrativo ${escapar(codigo)}" xmlns="http://www.w3.org/2000/svg">
-            <path d="${celdas.join('')}" fill="currentColor"/>
-        </svg>`;
-};
 
 const etiquetaZona = (zona) =>
     `<span class="etiqueta zona ${esVipZona(zona) ? 'vip' : ''}">${escapar(String(zona).toUpperCase())}</span>`;
@@ -648,13 +598,23 @@ export const ticketTemplate = (ticket) => {
     const vigente = ticket.estado === 'VIGENTE';
     const esVip = esVipZona(ticket.zona);
 
-    const bloqueQr = vigente
-        ? `<figure class="qr-figura">
+    let bloqueQr;
+    if (vigente) {
+        bloqueQr = `
+            <figure class="qr-figura">
                 <div class="qr">${qrTemplate(ticket.codigo)}</div>
-                <figcaption class="suave">Código QR · ${escapar(ticket.codigo)}<br><small>(Ilustrativo — no funcional)</small></figcaption>
-           </figure>`
-        : `<p class="codigo-invalido">Código no válido · Ticket ${estado.plano}</p>`;
-
+                <figcaption class="suave">
+                    Código QR de acceso
+                </figcaption>
+            </figure>
+        `;
+    } else {
+        bloqueQr = `
+            <p class="codigo-invalido">
+                Código no válido · Ticket ${estado.plano}
+            </p>
+        `;
+    }
     return `
         <article class="tarjeta ticket ticket-card ${esVip ? 'ticket-vip' : ''} ticket-${estado.clase}" data-ticket="${escapar(ticket.codigo)}">
             <p class="linea">${etiquetaZona(ticket.zona)} <span class="etiqueta ${estado.clase}">${estado.texto}</span></p>
@@ -709,12 +669,19 @@ const resumenAccesoTemplate = (ticket, { conQr = false, validado = false } = {})
         : '';
 
     const cuerpo = validado ? '' : conQr
-        ? `<figure class="qr-figura">
-                <div class="qr">${qrTemplate(ticket.codigo)}</div>
-                <figcaption class="suave">Código QR · ${escapar(ticket.codigo)} (Ilustrativo)</figcaption>
-           </figure>
-           <p class="aviso-acceso">Muestra este código al personal de acceso en la entrada del recinto</p>`
-        : `<p class="codigo-invalido">Código no válido · Ticket ${estado.plano}</p>`;
+    ? `<figure class="qr-figura">
+            <div class="qr">${qrTemplate(ticket.codigo)}</div>
+            <figcaption class="suave">
+                Código QR de acceso
+            </figcaption>
+       </figure>
+       <p class="aviso-acceso">
+            Muestra este código al personal de acceso
+            en la entrada del recinto
+       </p>`
+    : `<p class="codigo-invalido">
+            Código no válido · Ticket ${estado.plano}
+       </p>`;
 
     return `
         <article class="tarjeta ticket acceso-ticket ${vigente ? 'acceso-vigente' : 'acceso-inactivo'}">
@@ -765,7 +732,6 @@ export const accesoTemplate = (ticket, fase) => {
                 ${resumenAccesoTemplate(ticket, { conQr: true })}
                 <p class="caja centrado suave">Estado: Vigente · Este ticket puede presentarse para ingresar al evento</p>
                 <div class="acciones horizontal">
-                    <button class="boton" type="button" data-accion="validar">Validar acceso (simulación)</button>
                     ${botonVolver}
                 </div>
             </div>`;

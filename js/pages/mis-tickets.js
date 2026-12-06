@@ -2,6 +2,10 @@ import AuthService from '../services/AuthService.js';
 import TicketService from '../services/TicketService.js';
 import { perfilTemplate, ticketTemplate, historialTemplate, accesoTemplate } from '../templates.js';
 
+//Esta URL es muy importante, tiene que ser la url del dispositivo.
+const URL_VALIDACION = 'http://192.168.0.141:6767/organizador/tickets/validar';
+
+
 const perfilContainer = document.getElementById('perfil-container');
 const activosContainer = document.getElementById('activos-container');
 const historialContainer = document.getElementById('historial-container');
@@ -93,6 +97,7 @@ async function cargarActivos() {
             return;
         }
         activosContainer.innerHTML = ticketsActivos.map(ticketTemplate).join('');
+        generarCodigosQr(activosContainer);
     } catch (error) {
         activosContainer.innerHTML = '';
         mostrarError(error.message);
@@ -113,7 +118,29 @@ async function cargarHistorial() {
         mostrarError(error.message);
     }
 }
+//Función que genera los códigos qr a partir del atributo qr de cada ticket
+function generarCodigosQr(contenedor) {
 
+    const codigos = contenedor.querySelectorAll('.qr-real');
+
+    codigos.forEach(elemento => {
+
+        const codigo = elemento.dataset.qr;
+        //Se le asigna como parámetro a la ruta
+        const url = `${URL_VALIDACION}?codigo=${encodeURIComponent(codigo)}`;
+
+        elemento.innerHTML = '';
+
+        new QRCode(elemento, {
+            text: url,
+            width: 200,
+            height: 200,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    });
+}
 function onClickActivos(e) {
     const boton = e.target.closest('[data-presentar]');
     if (!boton) {
@@ -145,22 +172,12 @@ function abrirAcceso(ticket) {
 function renderAcceso(ticket, fase) {
     accesoContainer.dataset.codigo = ticket.codigo;
     accesoContainer.innerHTML = accesoTemplate(ticket, fase);
+    generarCodigosQr(accesoContainer);
 }
 
 function onClickAcceso(e) {
     const boton = e.target.closest('[data-accion]');
     if (!boton) {
-        return;
-    }
-
-    if (boton.dataset.accion === 'validar') {
-        const ticket = ticketsActivos.find(item => item.codigo === accesoContainer.dataset.codigo);
-        if (ticket) {
-            const validado = TicketService.marcarUsado(ticket);
-            Object.assign(ticket, validado);
-            renderAcceso(ticket, 'permitido');
-            window.scrollTo({ top: 0 });
-        }
         return;
     }
 

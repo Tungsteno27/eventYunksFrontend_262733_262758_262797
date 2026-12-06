@@ -2,8 +2,7 @@ import AuthService from './AuthService.js';
 
 const BASE_URL = 'http://localhost:8080/api';
 
-// la validacion del acceso es simulada, solo se guarda en este navegador
-const CLAVE_USADOS = 'eventyunks_usados_';
+
 
 class TicketService {
 
@@ -49,42 +48,9 @@ class TicketService {
         return this.handleResponse(response, defaultMessage);
     }
 
-    static claveUsuario() {
-        const usuario = AuthService.getUser();
-        return (usuario && (usuario.correo || usuario.email || usuario.id)) || 'anonimo';
-    }
-
-    static leerUsados() {
-        try {
-            return JSON.parse(localStorage.getItem(CLAVE_USADOS + this.claveUsuario()) || '{}');
-        } catch (e) {
-            return {};
-        }
-    }
-
-    static marcarUsado(ticket) {
-        const usados = this.leerUsados();
-        const fechaValidacion = new Date().toISOString();
-        usados[ticket.id] = fechaValidacion;
-        try {
-            localStorage.setItem(CLAVE_USADOS + this.claveUsuario(), JSON.stringify(usados));
-        } catch (e) {
-            // sin espacio o almacenamiento bloqueado, la app sigue funcionando
-        }
-        return { ...ticket, estado: 'USADO', fechaValidacion };
-    }
-
-    // si ya lo validaron en este navegador se muestra como usado aunque la BD diga vigente
-    static aplicarUsado(ticket) {
-        const fechaValidacion = this.leerUsados()[ticket.id];
-        if (ticket.estado === 'VIGENTE' && fechaValidacion) {
-            return { ...ticket, estado: 'USADO', fechaValidacion };
-        }
-        return ticket;
-    }
 
     static ticketActivo(raw) {
-        return this.aplicarUsado({
+        return {
             id: raw.id,
             codigo: raw.codigoQr,
             codigoVisible: raw.codigoVisible,
@@ -97,12 +63,13 @@ class TicketService {
             asiento: raw.asiento,
             precio: Number(raw.precio),
             estado: raw.estado
-        });
+        };
     }
 
     static ticketHistorial(raw) {
-        const [fila, asiento] = String(raw.ubicacion ?? '').split('-');
-        return this.aplicarUsado({
+        const [fila, asiento] =
+            String(raw.ubicacion ?? '').split('-');
+        return {
             id: raw.ticketId,
             evento: raw.evento,
             fechaCompra: raw.fechaCompra,
@@ -111,9 +78,9 @@ class TicketService {
             asiento,
             precio: Number(raw.precioPagado),
             estado: raw.estado
-        });
+        };
     }
-
+    
     static async activos() {
         const data = await this.request('/tickets/activos', 'Error al obtener los tickets');
         return data.map(raw => this.ticketActivo(raw));
