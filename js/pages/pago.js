@@ -20,6 +20,7 @@ function mostrar(compra) {
         RECHAZADO: 'Error en el pago - EventYunks'
     }[compra.estadoPago];
     contenedor.innerHTML = pagoTemplate(compra);
+
 }
 
 async function procesar(id, simularError) {
